@@ -1,0 +1,684 @@
+
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>CodeStart Academy</title>
+
+<style>
+:root {
+  --bg:#0b1120;
+  --panel:#131d30;
+  --panel2:#19263b;
+  --green:#38d99a;
+  --blue:#559bff;
+  --text:#f3f6fc;
+  --muted:#94a3b8;
+  --border:#26354d;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:260px;background:#101a2b;border-right:1px solid var(--border);
+ padding:22px 15px;position:fixed;inset:0 auto 0 0;
+ overflow-y:auto;z-index:10;
+}
+.logo{font-size:21px;font-weight:900;margin:5px 8px 5px}
+.logo span{color:var(--green)}
+.sublogo{font-size:11px;color:var(--muted);margin:0 8px 28px}
+.side-label{font-size:10px;color:var(--muted);letter-spacing:2px;margin:22px 9px 10px}
+.nav{
+ display:flex;align-items:center;gap:11px;padding:12px;
+ border:0;background:transparent;color:#c3cee0;width:100%;
+ text-align:left;border-radius:10px;margin:3px 0;
+}
+.nav.active,.nav:hover{background:#1b3041;color:var(--green)}
+.lesson-nav{
+ display:flex;gap:10px;align-items:center;width:100%;
+ padding:11px 9px;background:none;border:0;color:#b9c6d9;
+ text-align:left;border-radius:9px;font-size:12px;
+}
+.lesson-nav:hover,.lesson-nav.active{background:#1b3041;color:var(--green)}
+.num{
+ width:25px;height:25px;border:1px solid var(--border);
+ display:grid;place-items:center;border-radius:8px;flex-shrink:0;
+}
+.lesson-nav.done .num{background:#164b3b;color:var(--green)}
+.main{margin-left:260px;width:calc(100% - 260px);padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.topbar small{color:var(--muted)}
+.profile{background:var(--panel);padding:10px 14px;border-radius:30px;font-size:12px}
+.hero{
+ padding:35px;border-radius:20px;
+ background:linear-gradient(120deg,#153e3a,#182c4b 70%,#20254a);
+ border:1px solid #28534e;margin-bottom:24px;
+}
+.tag{color:var(--green);font-size:11px;font-weight:bold;letter-spacing:2px}
+h1{font-size:34px;margin:13px 0}
+.hero p{color:#c2d0e0;max-width:550px;line-height:1.7}
+.btn{
+ border:0;background:var(--green);color:#071b14;
+ padding:12px 19px;border-radius:10px;font-weight:800;
+ margin-top:10px;
+}
+.btn:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.btn.secondary{background:var(--panel2);color:white;border:1px solid var(--border)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:25px}
+.stat,.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:19px;
+}
+.stat strong{font-size:25px;display:block;margin:8px 0}
+.stat small,.muted{color:var(--muted)}
+.section-title{font-size:19px;margin:27px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.module{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:19px;cursor:pointer;transition:.2s;
+}
+.module:hover{border-color:var(--green);transform:translateY(-3px)}
+.module-icon{font-size:27px}
+.module h3{font-size:16px;margin:12px 0 6px}
+.module p{font-size:12px;color:var(--muted);line-height:1.6}
+.module-footer{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:16px}
+.progress{height:7px;background:#29374b;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;background:var(--green);width:0;transition:.3s}
+.page{display:none}
+.page.active{display:block}
+.lesson-head{margin-bottom:22px}
+.lesson-head h1{font-size:27px}
+.lesson-content{line-height:1.8;color:#d0d9e8}
+.lesson-content h2{color:white;font-size:19px;margin-top:27px}
+.lesson-content li{margin:7px 0}
+.codebox{
+ background:#080e19;border:1px solid var(--border);
+ border-radius:12px;margin:15px 0;overflow:hidden;
+}
+.code-title{padding:11px 14px;color:var(--muted);font-size:11px;border-bottom:1px solid var(--border)}
+pre{padding:16px;overflow:auto;color:#8be9c1;font-size:12px;line-height:1.8;white-space:pre-wrap}
+.editor{
+ width:100%;min-height:220px;background:#080e19;color:#a6f3d0;
+ border:1px solid var(--border);border-radius:10px;padding:15px;
+ font-family:monospace;font-size:13px;line-height:1.6;
+}
+.output{
+ background:white;color:#111;min-height:120px;padding:15px;
+ border-radius:10px;margin-top:12px;overflow:auto;
+}
+.quiz-option{
+ display:block;width:100%;text-align:left;padding:14px;
+ background:var(--panel2);border:1px solid var(--border);
+ border-radius:10px;color:white;margin:9px 0;
+}
+.quiz-option:hover{border-color:var(--green)}
+.quiz-result{margin-top:15px;font-weight:bold}
+.lesson-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+input{
+ width:100%;background:#080e19;border:1px solid var(--border);
+ color:white;padding:13px;border-radius:9px;margin:8px 0;
+}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:35px}
+.mobile-menu{display:none}
+@media(max-width:800px){
+ .sidebar{width:265px;transform:translateX(-100%);transition:.25s}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;width:100%;padding:17px}
+ .mobile-menu{display:inline-block;background:var(--panel);color:white;border:1px solid var(--border);padding:9px;border-radius:9px}
+ h1{font-size:27px}
+ .hero{padding:24px}
+ .stats{gap:8px}
+ .stat{padding:12px}
+ .stat strong{font-size:20px}
+}
+@media(max-width:500px){.grid{grid-template-columns:1fr}.topbar{gap:10px}}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+ <div class="logo">CODE<span>START</span> 🚀</div>
+ <div class="sublogo">YOUR CODING JOURNEY STARTS HERE</div>
+
+ <div class="side-label">MAIN MENU</div>
+ <button class="nav active" onclick="showPage('home',this)">🏠 Dashboard</button>
+ <button class="nav" onclick="showPage('roadmap',this)">🗺️ Learning Roadmap</button>
+ <button class="nav" onclick="showPage('editor',this)">💻 Code Playground</button>
+ <button class="nav" onclick="showPage('progress',this)">📊 My Progress</button>
+
+ <div class="side-label">COURSES / LESSONS</div>
+ <div id="lessonMenu"></div>
+
+ <div class="side-label">ABOUT</div>
+ <button class="nav" onclick="showPage('about',this)">ℹ️ About Academy</button>
+</aside>
+
+<main class="main">
+ <div class="topbar">
+  <div>
+   <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+   <small>CODESTART ACADEMY / LEARN TO CODE</small>
+  </div>
+  <div class="profile">👨‍💻 Student</div>
+ </div>
+
+ <!-- HOME -->
+ <section class="page active" id="home">
+  <div class="hero">
+   <div class="tag">WELCOME TO YOUR CODING JOURNEY</div>
+   <h1>Learn to Code.<br>Build Your Future. 🚀</h1>
+   <p>Simulan mo ang journey mo bilang Web Developer. Matuto ng HTML, CSS, JavaScript at Backend step by step.</p>
+   <button class="btn" onclick="openLesson(0)">Start Learning →</button>
+  </div>
+
+  <div class="stats">
+   <div class="stat"><small>Completed Lessons</small><strong id="completedStat">0</strong><small>Out of 9 lessons</small></div>
+   <div class="stat"><small>Overall Progress</small><strong id="percentStat">0%</strong><small>Keep learning!</small></div>
+   <div class="stat"><small>Learning Status</small><strong>🔥 Beginner</strong><small>Your journey begins</small></div>
+  </div>
+
+  <div class="section-title">Your Learning Roadmap</div>
+  <div class="card">
+   <div style="display:flex;justify-content:space-between">
+    <b>Course Progress</b><span id="homePercent">0%</span>
+   </div>
+   <div class="progress"><div id="homeBar"></div></div>
+  </div>
+
+  <div class="section-title">Continue Learning</div>
+  <div class="grid" id="homeModules"></div>
+ </section>
+
+ <!-- ROADMAP -->
+ <section class="page" id="roadmap">
+  <div class="lesson-head">
+   <div class="tag">YOUR PATH TO BECOMING A DEVELOPER</div>
+   <h1>Learning Roadmap 🗺️</h1>
+   <p class="muted">Sundin ang mga lessons nang sunod-sunod.</p>
+  </div>
+  <div class="grid" id="roadModules"></div>
+ </section>
+
+ <!-- LESSON -->
+ <section class="page" id="lesson">
+  <div id="lessonDisplay"></div>
+ </section>
+
+ <!-- EDITOR -->
+ <section class="page" id="editor">
+  <div class="tag">PRACTICE YOUR SKILLS</div>
+  <h1>Code Playground 💻</h1>
+  <p class="muted">Sumulat ng HTML, CSS at JavaScript. Pindutin ang Run Code para makita ang resulta.</p>
+  <div class="card">
+   <b>HTML / CSS / JavaScript Editor</b>
+   <textarea id="codeEditor" class="editor" spellcheck="false"><!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+  background: #e9f8f0;
+  text-align: center;
+  font-family: Arial;
+  padding: 30px;
+}
+h1 { color: green; }
+</style>
+</head>
+<body>
+<h1>Hello, Developer!</h1>
+<p>My first website.</p>
+<button onclick="alert('Great job!')">Click Me</button>
+</body>
+</html></textarea>
+   <button class="btn" onclick="runCode()">▶ Run Code</button>
+   <button class="btn secondary" onclick="resetEditor()">Reset</button>
+   <div style="margin-top:20px"><b>Output Preview</b></div>
+   <iframe id="preview" sandbox="allow-scripts" style="width:100%;height:300px;background:white;border:1px solid #334;border-radius:10px;margin-top:12px"></iframe>
+  </div>
+ </section>
+
+ <!-- PROGRESS -->
+ <section class="page" id="progress">
+  <div class="tag">YOUR ACHIEVEMENTS</div>
+  <h1>My Progress 📊</h1>
+  <div class="card">
+   <h3>Overall Course Completion</h3>
+   <strong id="progressNumber" style="font-size:35px;color:var(--green)">0%</strong>
+   <div class="progress"><div id="progressBar"></div></div>
+   <p class="muted" id="progressText">0 of 9 lessons completed.</p>
+  </div>
+  <h2 class="section-title">Completed Lessons</h2>
+  <div id="completedList" class="card"></div>
+  <button class="btn secondary" onclick="resetProgress()">Reset My Progress</button>
+ </section>
+
+ <!-- ABOUT -->
+ <section class="page" id="about">
+  <div class="hero">
+   <div class="tag">ABOUT US</div>
+   <h1>CodeStart Academy</h1>
+   <p>Isang beginner-friendly learning platform para sa mga gustong matutong gumawa ng websites at maging Web Developer.</p>
+  </div>
+  <div class="card">
+   <h2>Our Mission</h2>
+   <p class="muted">Gawing simple at accessible ang programming para sa mga beginners.</p>
+   <h2>What You Will Learn</h2>
+   <ul class="muted">
+    <li>HTML and CSS</li>
+    <li>JavaScript and DOM</li>
+    <li>Git and GitHub</li>
+    <li>Responsive Design</li>
+    <li>React.js</li>
+    <li>Backend Development</li>
+   </ul>
+  </div>
+ </section>
+
+ <footer>CODESTART ACADEMY © 2026 · LEARN. PRACTICE. BUILD.</footer>
+</main>
+</div>
+
+<script>
+const lessons = [
+{
+ icon:"🌐",title:"HTML Fundamentals",time:"1-2 Weeks",
+ desc:"Learn the structure of a website.",
+ intro:"Ang HTML (HyperText Markup Language) ang skeleton o pundasyon ng isang website. Dito mo ilalagay ang headings, paragraphs, images, links at forms.",
+ topics:[
+ "Headings: h1 hanggang h6",
+ "Paragraphs: p",
+ "Links: a",
+ "Images: img",
+ "Lists: ul, ol at li",
+ "Forms at Tables"
+ ],
+ example:`<!DOCTYPE html>
+<html>
+<head>
+ <title>My First Website</title>
+</head>
+<body>
+ <h1>Hello World!</h1>
+ <p>Aspiring Web Developer ako.</p>
+ <a href="https://google.com">Visit Google</a>
+</body>
+</html>`,
+ explanation:"Ang <!DOCTYPE html> ay nagsasabi na HTML5 ang ginagamit. Ang html ang root element. Ang head ay para sa page information. Ang body naman ang nakikita ng visitors.",
+ question:"Ano ang HTML?",
+ options:["Programming language para sa database","Markup language na bumubuo sa structure ng website","Design software"],
+ answer:1,
+ assignment:"Gumawa ng personal profile page na may pangalan, About Me, Skills at Hobbies."
+},
+{
+ icon:"🎨",title:"CSS Fundamentals",time:"2-3 Weeks",
+ desc:"Make your website beautiful.",
+ intro:"Ang CSS (Cascading Style Sheets) ang ginagamit para pagandahin ang website. Dito mo ise-set ang colors, fonts, spacing, layout at animations.",
+ topics:["Colors at backgrounds","Font family at font size","Margin at Padding","Borders at Shadows","Flexbox","CSS Grid"],
+ example:`body {
+ background: #f0f8ff;
+ font-family: Arial;
+}
+h1 {
+ color: blue;
+ text-align: center;
+}
+.card {
+ padding: 20px;
+ margin: 10px;
+ border-radius: 12px;
+ background: white;
+}`,
+ explanation:"Ang selector ang pumipili kung anong HTML element ang babaguhin. Ang property ang setting at ang value ang napiling itsura.",
+ question:"Ano ang ginagamit para baguhin ang kulay ng text?",
+ options:["font-size","color","margin"],
+ answer:1,
+ assignment:"Gumawa ng landing page na may magandang colors, buttons at cards."
+},
+{
+ icon:"⚡",title:"JavaScript Basics",time:"3-4 Weeks",
+ desc:"Make your website interactive.",
+ intro:"Ang JavaScript ang nagbibigay ng functionality sa website. Kaya nitong mag-compute, mag-react sa clicks, mag-validate ng forms at marami pang iba.",
+ topics:["Variables: let at const","Data Types","Functions","Arrays","Objects","Loops at Conditions"],
+ example:`let name = "Developer";
+let age = 20;
+
+function greet() {
+ alert("Hello " + name);
+}
+
+greet();
+
+let skills = ["HTML","CSS","JavaScript"];
+console.log(skills);`,
+ explanation:"Ang let at const ay ginagamit para gumawa ng variables. Ang function ay reusable block of code. Ang array ay listahan ng values.",
+ question:"Alin ang ginagamit para gumawa ng reusable block of code?",
+ options:["Function","Color","HTML"],
+ answer:0,
+ assignment:"Gumawa ng calculator na may Addition, Subtraction, Multiplication at Division."
+},
+{
+ icon:"🖱️",title:"DOM Manipulation",time:"1-2 Weeks",
+ desc:"Control HTML using JavaScript.",
+ intro:"Ang DOM (Document Object Model) ang representation ng HTML page na kayang basahin at baguhin ng JavaScript.",
+ topics:["getElementById()","querySelector()","textContent","innerHTML","addEventListener()","Click events"],
+ example:`<h1 id="title">Hello!</h1>
+<button id="btn">Change Text</button>
+
+<script>
+const title = document.getElementById("title");
+
+document.getElementById("btn")
+.addEventListener("click", () => {
+ title.textContent = "Welcome Developer!";
+});
+<\/script>`,
+ explanation:"Ang getElementById ay naghahanap ng element gamit ang ID. Ang addEventListener ay nakikinig sa event gaya ng click.",
+ question:"Ano ang ginagamit para makinig sa button click?",
+ options:["addEventListener()","margin()","fontFamily()"],
+ answer:0,
+ assignment:"Gumawa ng To-do List na puwedeng mag-add at mag-delete ng tasks."
+},
+{
+ icon:"🐙",title:"Git & GitHub",time:"1 Week",
+ desc:"Save and publish your code.",
+ intro:"Ang Git ay version control system. Ginagamit ito para ma-track ang changes sa code. Ang GitHub naman ay online platform kung saan puwedeng i-store at i-share ang repositories.",
+ topics:["Repository","git init","git add","git commit","git push","GitHub Pages"],
+ example:`git init
+git add .
+git commit -m "My first website"
+git branch -M main
+git remote add origin YOUR_REPOSITORY_URL
+git push -u origin main`,
+ explanation:"Ang git init ay nag-iinitialize ng repository. Ang git add ay naghahanda ng files. Ang git commit ay nagse-save ng snapshot ng changes.",
+ question:"Ano ang pangunahing gamit ng Git?",
+ options:["Mag-design ng logo","Version control ng code","Mag-edit ng photos"],
+ answer:1,
+ assignment:"Gumawa ng GitHub repository at i-upload ang iyong personal website."
+},
+{
+ icon:"📱",title:"Responsive Design",time:"1 Week",
+ desc:"Make your website mobile-friendly.",
+ intro:"Ang Responsive Design ay technique para maayos ang website sa iba't ibang screen sizes gaya ng cellphone, tablet at desktop.",
+ topics:["Viewport meta tag","Media queries","Flexbox","CSS Grid","Mobile-first design","Responsive images"],
+ example:`.container {
+ display: grid;
+ grid-template-columns: repeat(3,1fr);
+ gap: 15px;
+}
+
+@media(max-width:768px) {
+ .container {
+  grid-template-columns: 1fr;
+ }
+}`,
+ explanation:"Ang @media ay ginagamit para mag-apply ng CSS depende sa screen size. Sa example, nagiging isang column ang layout kapag 768px o mas maliit.",
+ question:"Ano ang ginagamit para gumawa ng responsive CSS rules?",
+ options:["@media","<table>","alert()"],
+ answer:0,
+ assignment:"I-convert ang portfolio website mo para gumana sa iPhone at desktop."
+},
+{
+ icon:"⚛️",title:"React.js Fundamentals",time:"2-4 Weeks",
+ desc:"Build modern frontend applications.",
+ intro:"Ang React ay JavaScript library para gumawa ng user interfaces. Hinahati nito ang website sa reusable components.",
+ topics:["Components","JSX","Props","State","useState","useEffect"],
+ example:`function Welcome() {
+ return <h1>Hello Developer!</h1>;
+}
+
+function App() {
+ return (
+  <div>
+   <Welcome />
+   <p>Welcome to React.</p>
+  </div>
+ );
+}`,
+ explanation:"Ang component ay reusable UI block. Ang props ay data na ipinapasa sa component. Ang state ay data na puwedeng magbago habang ginagamit ang app.",
+ question:"Ano ang tawag sa reusable UI block sa React?",
+ options:["Component","Database","Repository"],
+ answer:0,
+ assignment:"Gumawa ng simple React To-do App."
+},
+{
+ icon:"🚀",title:"Build Real Projects",time:"Ongoing",
+ desc:"Practice by building real applications.",
+ intro:"Dito mo pagsasamahin ang natutunan mo. Mas natututo ang developer sa paggawa ng actual projects kaysa pagbabasa lang.",
+ topics:["Calculator App","To-do App","Portfolio Website","Expense Tracker","Weather App","E-commerce Frontend"],
+ example:`// Example: Simple counter
+let count = 0;
+
+function increase() {
+ count++;
+ console.log(count);
+}
+
+increase();
+increase();
+increase();`,
+ explanation:"Sa project building, matututo kang mag-organize ng code, mag-debug, mag-design at mag-isip ng solutions.",
+ question:"Ano ang magandang paraan para mas gumaling sa coding?",
+ options:["Manood lang palagi","Mag-practice at gumawa ng projects","Iwasan ang errors"],
+ answer:1,
+ assignment:"Gumawa ng sarili mong portfolio website na may tatlong projects."
+},
+{
+ icon:"🗄️",title:"Backend Development",time:"4-8 Weeks",
+ desc:"Learn servers, databases and APIs.",
+ intro:"Ang Backend Development ang bahagi ng application na namamahala sa data, authentication, server logic at communication sa database.",
+ topics:["Node.js","Express.js","MySQL o PostgreSQL","REST APIs","Authentication","Deployment"],
+ example:`// Node.js example
+const http = require('http');
+
+const server = http.createServer((req,res) => {
+ res.end("Hello from Backend!");
+});
+
+server.listen(3000, () => {
+ console.log("Server running");
+});`,
+ explanation:"Ang Node.js ay JavaScript runtime. Ang Express.js ay framework para gumawa ng APIs at server routes. Ang database ay nag-iimbak ng information.",
+ question:"Ano ang ginagamit para mag-store ng application data?",
+ options:["CSS","Database","HTML"],
+ answer:1,
+ assignment:"Gumawa ng simple REST API gamit ang Node.js at Express."
+}
+];
+
+let completed = JSON.parse(localStorage.getItem("cs_completed") || "[]");
+let currentLesson = 0;
+
+function saveProgress(){
+ localStorage.setItem("cs_completed",JSON.stringify(completed));
+ updateProgress();
+}
+
+function updateProgress(){
+ const percent = Math.round(completed.length / lessons.length * 100);
+ document.getElementById("completedStat").textContent=completed.length;
+ document.getElementById("percentStat").textContent=percent+"%";
+ document.getElementById("homePercent").textContent=percent+"%";
+ document.getElementById("homeBar").style.width=percent+"%";
+ document.getElementById("progressNumber").textContent=percent+"%";
+ document.getElementById("progressBar").style.width=percent+"%";
+ document.getElementById("progressText").textContent=completed.length+" of 9 lessons completed.";
+ document.getElementById("completedList").innerHTML=completed.length ?
+ completed.map(i=>"<p>✅ "+lessons[i].title+"</p>").join("") :
+ "<p class='muted'>Wala pang completed lessons. Simulan mo na!</p>";
+
+ document.querySelectorAll(".lesson-nav").forEach((el,i)=>{
+  el.classList.toggle("done",completed.includes(i));
+  el.querySelector(".num").textContent=completed.includes(i)?"✓":i+1;
+ });
+}
+
+function makeModuleCards(target){
+ document.getElementById(target).innerHTML=lessons.map((l,i)=>`
+ <div class="module" onclick="openLesson(${i})">
+  <div class="module-icon">${l.icon}</div>
+  <h3>${i+1}. ${l.title}</h3>
+  <p>${l.desc}</p>
+  <div class="module-footer">
+   <span>⏱ ${l.time}</span>
+   <span>${completed.includes(i)?"✓ Completed":"Start lesson →"}</span>
+  </div>
+  <div class="progress"><div style="width:${completed.includes(i)?100:0}%"></div></div>
+ </div>`).join("");
+}
+
+function buildMenu(){
+ document.getElementById("lessonMenu").innerHTML=lessons.map((l,i)=>`
+ <button class="lesson-nav" onclick="openLesson(${i})">
+  <span class="num">${i+1}</span><span>${l.title}</span>
+ </button>`).join("");
+}
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ document.getElementById("sidebar").classList.remove("open");
+ window.scrollTo(0,0);
+}
+
+function openLesson(i){
+ currentLesson=i;
+ const l=lessons[i];
+ const display=document.getElementById("lessonDisplay");
+
+ display.innerHTML=`
+ <div class="lesson-head">
+  <div class="tag">LESSON ${i+1} OF 9 · ${l.time}</div>
+  <h1>${l.icon} ${l.title}</h1>
+  <p class="muted">${l.desc}</p>
+ </div>
+
+ <div class="card lesson-content">
+  <h2>📖 Introduction</h2>
+  <p>${l.intro}</p>
+
+  <h2>🎯 What You Will Learn</h2>
+  <ul>${l.topics.map(t=>"<li>"+t+"</li>").join("")}</ul>
+
+  <h2>💻 Code Example</h2>
+  <div class="codebox">
+   <div class="code-title">EXAMPLE CODE</div>
+   <pre>${escapeHTML(l.example)}</pre>
+  </div>
+
+  <h2>🧠 Explanation</h2>
+  <p>${l.explanation}</p>
+
+  <h2>✍️ Your Assignment</h2>
+  <p>${l.assignment}</p>
+
+  <button class="btn secondary" onclick="copyExample()">📋 Copy Example Code</button>
+ </div>
+
+ <div class="card" style="margin-top:18px">
+  <div class="tag">TEST YOUR KNOWLEDGE</div>
+  <h2>${l.question}</h2>
+  <div id="quizOptions">
+   ${l.options.map((o,j)=>`
+    <button class="quiz-option" onclick="checkAnswer(${j})">${String.fromCharCode(65+j)}. ${o}</button>
+   `).join("")}
+  </div>
+  <div id="quizResult" class="quiz-result"></div>
+ </div>
+
+ <div class="lesson-actions">
+  <button class="btn" onclick="completeLesson()">✓ Mark as Completed</button>
+  ${i>0?`<button class="btn secondary" onclick="openLesson(${i-1})">← Previous</button>`:""}
+  ${i<8?`<button class="btn secondary" onclick="openLesson(${i+1})">Next Lesson →</button>`:""}
+ </div>`;
+
+ showPage("lesson");
+}
+
+function escapeHTML(str){
+ return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function checkAnswer(choice){
+ const l=lessons[currentLesson];
+ const result=document.getElementById("quizResult");
+ const options=document.querySelectorAll(".quiz-option");
+ options.forEach(b=>b.disabled=true);
+
+ if(choice===l.answer){
+  result.style.color="var(--green)";
+  result.textContent="🎉 Correct! Magaling! Tama ang sagot mo.";
+ }else{
+  result.style.color="#ff8585";
+  result.textContent="❌ Not quite! Balikan ang lesson at subukan ulit sa susunod.";
+ }
+}
+
+function completeLesson(){
+ if(!completed.includes(currentLesson)){
+  completed.push(currentLesson);
+  saveProgress();
+ }
+ alert("🎉 Congratulations! Lesson completed!");
+ makeModuleCards("homeModules");
+ makeModuleCards("roadModules");
+ openLesson(currentLesson);
+}
+
+function copyExample(){
+ const text=lessons[currentLesson].example;
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(text).then(()=>alert("Code copied!"));
+ }else{
+  alert("Please select and copy the code manually.");
+ }
+}
+
+function runCode(){
+ const code=document.getElementById("codeEditor").value;
+ document.getElementById("preview").srcdoc=code;
+}
+
+function resetEditor(){
+ document.getElementById("codeEditor").value=`<!DOCTYPE html>
+<html>
+<head><title>My Page</title></head>
+<body>
+<h1>Hello World!</h1>
+<p>My first website.</p>
+</body>
+</html>`;
+ runCode();
+}
+
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+function resetProgress(){
+ if(confirm("Sigurado ka bang gusto mong burahin ang lahat ng progress?")){
+  completed=[];
+  saveProgress();
+  makeModuleCards("homeModules");
+  makeModuleCards("roadModules");
+ }
+}
+
+buildMenu();
+makeModuleCards("homeModules");
+makeModuleCards("roadModules");
+updateProgress();
+runCode();
+</script>
+</body>
+</html>
